@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1560d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="런100">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>런100 — 부산 하프 100일 작전</title>
+<style>
+:root{
+  --blue:#1560d4; --navy:#0d2b5e; --sky:#28a7e9; --red:#e8342a; --yellow:#ffe97a;
+  --e:#2e9e5b; --lsd:#1560d4; --t:#f0820f; --i:#e8342a; --m:#8b3fd1; --rest:#9aa5b1; --race:#d4a017;
+  --bg:#f2f5fa; --card:#fff; --line:#e3e9f2; --text:#22303f; --sub:#5c6b7c;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html{font-size:16px;}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+button{font-family:inherit; border:none; cursor:pointer;}
+
+/* top bar */
+.top{background:linear-gradient(135deg,var(--navy),var(--blue) 60%,var(--sky)); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 18px 16px; position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;}
+.top .t1{font-size:15px; font-weight:800;}
+.top .t2{font-size:11px; opacity:.85;}
+.top .dd{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); border-radius:10px; padding:4px 12px; font-weight:800; color:var(--yellow); font-size:15px;}
+
+/* tabs content */
+.view{display:none; padding:16px 14px 20px; max-width:560px; margin:0 auto;}
+.view.on{display:block;}
+
+/* bottom nav */
+nav{position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; z-index:30; padding-bottom:env(safe-area-inset-bottom);}
+nav button{flex:1; background:none; padding:8px 0 6px; font-size:11px; font-weight:700; color:var(--sub); display:flex; flex-direction:column; align-items:center; gap:2px;}
+nav button .ic{font-size:20px; line-height:1;}
+nav button.on{color:var(--blue);}
+
+/* cards */
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px;}
+h2{font-size:15px; font-weight:800; color:var(--navy); margin-bottom:10px;}
+.sub{font-size:12px; color:var(--sub);}
+
+/* progress */
+.progwrap{display:flex; align-items:center; gap:14px;}
+.ring{position:relative; width:88px; height:88px; flex:none;}
+.ring svg{transform:rotate(-90deg);}
+.ring .pct{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; color:var(--navy);}
+.ring .pct b{font-size:20px;}
+.ring .pct span{font-size:9.5px; color:var(--sub); font-weight:700;}
+.pstats{flex:1;}
+.pstats .row{display:flex; justify-content:space-between; font-size:13px; padding:3px 0; border-bottom:1px dashed var(--line);}
+.pstats .row:last-child{border-bottom:none;}
+.pstats b{color:var(--blue);}
+
+/* today workout */
+.wk-card{border-radius:16px; overflow:hidden; margin-bottom:12px; background:#fff; border:1px solid var(--line);}
+.wk-head{padding:14px 16px; color:#fff; display:flex; align-items:center; gap:10px;}
+.wk-head .tag{font-size:11px; font-weight:800; background:rgba(255,255,255,.25); border-radius:20px; padding:2px 10px;}
+.wk-head .tt{font-size:15.5px; font-weight:800; flex:1;}
+.wk-body{padding:14px 16px;}
+.wk-body ol{margin-left:18px; font-size:13.5px;}
+.wk-body ol li{margin:5px 0;}
+.pc{color:var(--red); font-weight:800;} .cv{color:var(--blue); font-weight:700;}
+.donebtn{width:100%; margin-top:14px; padding:14px; border-radius:12px; font-size:15px; font-weight:800; background:var(--blue); color:#fff; transition:.15s;}
+.donebtn.done{background:var(--e);}
+.badge{display:inline-block; background:var(--yellow); color:#7a5b00; font-size:10px; font-weight:800; border-radius:5px; padding:1px 7px;}
+
+/* week list on home */
+.mini{display:flex; gap:8px;}
+.mini .m{flex:1; border:1.5px solid var(--line); border-radius:12px; padding:9px 6px; text-align:center; font-size:11px; font-weight:700; color:var(--sub);}
+.mini .m b{display:block; font-size:12.5px; color:var(--text);}
+.mini .m.ok{border-color:var(--e); background:#eefaf2;}
+.mini .m.ok b{color:var(--e);}
+.mini .m .st{font-size:14px;}
+
+/* calendar */
+.month{background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:14px;}
+.month h3{font-size:14.5px; font-weight:800; color:var(--navy); margin-bottom:8px;}
+.cal{display:grid; grid-template-columns:repeat(7,1fr); gap:3px;}
+.cal .dow{font-size:10px; font-weight:800; text-align:center; color:var(--sub); padding:2px 0;}
+.cal .dow.sun{color:var(--red);} .cal .dow.sat{color:var(--blue);}
+.cell{min-height:46px; border-radius:8px; padding:3px; font-size:10px; background:#f8fafd; border:1px solid transparent;}
+.cell.has{border-color:var(--line); background:#fff;}
+.cell.off{background:transparent;}
+.cell .num{font-weight:700; color:var(--sub); font-size:10px;}
+.cell.sun .num{color:var(--red);} .cell.sat .num{color:var(--blue);}
+.chip{margin-top:2px; border-radius:5px; padding:2px 3px; color:#fff; font-weight:800; font-size:8.5px; line-height:1.2; text-align:center; position:relative;}
+.chip.done:after{content:"✓"; position:absolute; top:-6px; right:-4px; background:#fff; color:var(--e); border:1.5px solid var(--e); border-radius:50%; width:13px; height:13px; font-size:9px; line-height:11px; text-align:center; font-weight:900;}
+.E{background:var(--e);} .LSD{background:var(--lsd);} .T{background:var(--t);} .I{background:var(--i);} .M{background:var(--m);} .RACE{background:var(--race);} .LIGHT{background:var(--rest);}
+.legend{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:11px; color:var(--sub); font-weight:700;}
+.legend .dot{width:10px; height:10px; border-radius:3px; display:inline-block; vertical-align:-1px; margin-right:3px;}
+
+/* weeks accordion */
+details.week{background:#fff; border:1px solid var(--line); border-left:5px solid var(--blue); border-radius:12px; margin-bottom:10px; overflow:hidden;}
+details.week.p0{border-left-color:var(--rest);} details.week.p1{border-left-color:var(--e);} details.week.p2{border-left-color:var(--t);} details.week.p3{border-left-color:var(--i);} details.week.p4{border-left-color:var(--m);}
+details.week summary{list-style:none; padding:13px 14px; display:flex; align-items:center; gap:8px; cursor:pointer;}
+details.week summary::-webkit-details-marker{display:none;}
+details.week summary .wt{font-size:13.5px; font-weight:800; color:var(--navy); flex:1;}
+details.week summary .wp{font-size:11px; font-weight:800; color:var(--sub);}
+details.week summary .arr{color:var(--sub); font-size:11px; transition:.2s;}
+details.week[open] summary .arr{transform:rotate(90deg);}
+.wnote{font-size:12px; color:var(--sub); padding:0 14px 8px;}
+.dayrow{border-top:1px solid var(--line); padding:11px 14px;}
+.dayrow .dh{display:flex; align-items:center; gap:8px;}
+.dayrow .dtag{font-size:10.5px; font-weight:800; color:#fff; border-radius:6px; padding:2px 7px;}
+.dayrow .dt{font-size:13px; font-weight:800; flex:1;}
+.ck{width:26px; height:26px; border-radius:50%; border:2px solid #c9d4e2; background:#fff; color:#fff; font-size:14px; font-weight:900; flex:none;}
+.ck.done{background:var(--e); border-color:var(--e);}
+.dayrow ol{margin:7px 0 0 20px; font-size:12.5px; color:var(--text); display:none;}
+.dayrow.open ol{display:block;}
+.dayrow .more{font-size:11px; color:var(--blue); font-weight:700; background:none; padding:4px 0 0;}
+
+/* paces */
+.pace{border-radius:14px; padding:14px; color:#fff; margin-bottom:10px;}
+.pace h3{font-size:14px; font-weight:800;}
+.pace .use{font-size:11px; opacity:.9; margin-bottom:6px;}
+.pace .big{font-size:22px; font-weight:800;}
+.pace ul{list-style:none; margin-top:6px; font-size:12px;}
+.pace li{padding:2px 0; border-top:1px dashed rgba(255,255,255,.35);}
+.note{background:#fff8dc; border:1px solid #f0e0a0; border-radius:12px; padding:12px; font-size:12.5px; margin-bottom:12px;}
+table{width:100%; border-collapse:collapse; font-size:12.5px;}
+th,td{border:1px solid var(--line); padding:6px 7px; text-align:center;}
+th{background:#eef4fd; color:var(--navy);}
+.toast{position:fixed; left:50%; bottom:90px; transform:translateX(-50%) translateY(20px); background:var(--navy); color:#fff; font-size:13px; font-weight:700; padding:10px 18px; border-radius:24px; opacity:0; pointer-events:none; transition:.25s; z-index:50; white-space:nowrap;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div><div class="t1">🏃 런100 · 부산 하프 100일 작전</div><div class="t2">2026.11.15(일) 다대포 · 21.0975km</div></div>
+  <div class="dd" id="dday">D-</div>
+</div>
+
+<!-- HOME -->
+<div class="view on" id="v-home">
+  <div class="card">
+    <h2>나의 진도율</h2>
+    <div class="progwrap">
+      <div class="ring">
+        <svg width="88" height="88" viewBox="0 0 88 88">
+          <circle cx="44" cy="44" r="38" fill="none" stroke="#e7edf5" stroke-width="9"/>
+          <circle id="ringbar" cx="44" cy="44" r="38" fill="none" stroke="#1560d4" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
+        </svg>
+        <div class="pct"><b id="pctnum">0%</b><span>완료</span></div>
+      </div>
+      <div class="pstats">
+        <div class="row"><span>완료한 훈련</span><b id="stat-done">0회</b></div>
+        <div class="row"><span>남은 훈련</span><b id="stat-left">-</b></div>
+        <div class="row"><span>연속 완료</span><b id="stat-streak">0회 🔥</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="today-slot"></div>
+
+  <div class="card">
+    <h2 id="wk-title">이번 주 훈련</h2>
+    <div class="mini" id="wk-mini"></div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="view" id="v-cal">
+  <div class="legend">
+    <span><span class="dot E"></span>E 이지</span><span><span class="dot LSD"></span>LSD</span>
+    <span><span class="dot T"></span>템포</span><span><span class="dot I"></span>인터벌</span>
+    <span><span class="dot M"></span>M페이스</span><span><span class="dot LIGHT"></span>가볍게</span>
+    <span><span class="dot RACE"></span>대회</span>
+  </div>
+  <div id="calendars"></div>
+</div>
+
+<!-- WEEKS -->
+<div class="view" id="v-weeks">
+  <p class="sub" style="margin-bottom:10px">모든 훈련: <b>동적 스트레칭 → 본 훈련 → 쿨다운 → 정적 스트레칭</b> 순서로!</p>
+  <div id="weeks"></div>
+</div>
+
+<!-- PACES -->
+<div class="view" id="v-pace">
+  <div class="pace" style="background:var(--e)"><h3>E · 이지/회복 조깅</h3><div class="use">워밍업 · 쿨다운 · 회복일</div><div class="big">7:50~8:20<small style="font-size:12px">/km</small></div>
+    <ul><li>트랙 400m 3:08~3:20</li><li>트레드밀 7.2~7.7km/h</li><li>대화가 가능한 속도</li></ul></div>
+  <div class="pace" style="background:var(--lsd)"><h3>LSD · 장거리 지속주</h3><div class="use">토요일 롱런 — 완주의 핵심</div><div class="big">7:45<small style="font-size:12px">/km</small></div>
+    <ul><li>트랙 400m 3:06</li><li>트레드밀 7.8km/h · 경사 1</li></ul></div>
+  <div class="pace" style="background:var(--m)"><h3>M · 하프 목표 페이스</h3><div class="use">대회 당일 · 리허설</div><div class="big">7:15<small style="font-size:12px">/km</small></div>
+    <ul><li>트랙 400m 2:54</li><li>트레드밀 8.3km/h · 경사 1</li><li>완주 시 약 2:33</li></ul></div>
+  <div class="pace" style="background:var(--t)"><h3>T · 템포(역치주)</h3><div class="use">목요일 — 지구력 강화</div><div class="big">6:45<small style="font-size:12px">/km</small></div>
+    <ul><li>트랙 400m 2:42</li><li>트레드밀 8.9km/h · 경사 1</li><li>"힘들지만 유지 가능"</li></ul></div>
+  <div class="pace" style="background:var(--i)"><h3>I · 인터벌</h3><div class="use">심폐 강화 — 짧게 정확하게</div><div class="big">6:10<small style="font-size:12px">/km</small></div>
+    <ul><li>트랙 400m 2:28</li><li>트레드밀 9.7km/h · 경사 1</li></ul></div>
+  <div class="note">💡 <b>스트라이즈(ST)</b> = 20초 빠르게(85% 느낌) + 40~60초 걷기 회복.<br>💡 목요일 훈련이 수월해지면 T 6:40 / I 6:05로 5초만 상향. 그 이상은 부상 위험!</div>
+  <div class="card">
+    <h2>🏁 대회 당일 페이스 전략</h2>
+    <table>
+      <tr><th>구간</th><th>페이스</th><th>통과</th></tr>
+      <tr><td>0~3km</td><td><b style="color:var(--red)">7:30</b> (억제!)</td><td>22:30</td></tr>
+      <tr><td>3~10km</td><td>7:15</td><td>약 1:13</td></tr>
+      <tr><td>10~18km</td><td>7:15 유지</td><td>15km 1:49</td></tr>
+      <tr><td>18~21.1km</td><td>여유 시 페이스업</td><td><b style="color:var(--red)">2:30~2:35</b></td></tr>
+    </table>
+    <p class="sub" style="margin-top:8px">급수대마다 물 한 모금 · 8km, 15km 에너지젤 · 새 장비 금지!</p>
+  </div>
+</div>
+
+<nav>
+  <button class="on" data-v="home"><span class="ic">🏠</span>홈</button>
+  <button data-v="cal"><span class="ic">📅</span>달력</button>
+  <button data-v="weeks"><span class="ic">📋</span>주차별</button>
+  <button data-v="pace"><span class="ic">⏱️</span>페이스</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// ================= data =================
+const E_PACE='<span class="pc">7:50~8:20/km</span> <span class="cv">(트랙 3:08~3:20 · 트레드밀 7.2~7.7km/h)</span>';
+const LSD_PACE='<span class="pc">7:45/km</span> <span class="cv">(트랙 3:06 · 트레드밀 7.8km/h 경사1)</span>';
+const T_PACE='<span class="pc">6:45/km</span> <span class="cv">(트랙 2:42 · 트레드밀 8.9km/h 경사1)</span>';
+const I_PACE='<span class="pc">6:10/km</span> <span class="cv">(트랙 2:28 · 트레드밀 9.7km/h 경사1)</span>';
+const M_PACE='<span class="pc">7:15/km</span> <span class="cv">(트랙 2:54 · 트레드밀 8.3km/h 경사1)</span>';
+const DYN="동적 스트레칭 (관절 풀어주기)";
+const STA="쿨다운 걷기 5분 → 정적 스트레칭";
+const ST=n=>`스트라이즈 ${n}회 — 20초 빠르게 + 40~60초 걷기 회복`;
+const eDay=(m,st)=>{const s=[DYN,`이지 러닝 ${m}분 — E 페이스 ${E_PACE}`]; if(st)s.push(ST(st)); s.push(STA); return s;};
+const lsdDay=(m,km,ex)=>{const s=[DYN,"가볍게 조깅 10분 (몸 데우기)",`LSD 러닝 ${m}분 (약 ${km}) — ${LSD_PACE} · 페이스 유지가 포인트`]; if(ex)s.push(ex); s.push(STA); return s;};
+const tDay=d=>[DYN,"워밍업 조깅 10분 — E 페이스",d,"쿨다운 조깅 10분 — E 페이스",STA];
+
+const weeks=[
+ {id:"wP1",cls:"p0",title:"준비 1주차 · 7/20~7/26",note:"지금의 주 2회 리듬 그대로, 페이스만 E로 정리.",days:[
+  {date:"2026-07-21",dow:"화",type:"E",title:"이지 러닝 30분",steps:eDay(30)},
+  {date:"2026-07-25",dow:"토",type:"E",title:"이지 러닝 40분",steps:eDay(40)}]},
+ {id:"wP2",cls:"p0",title:"준비 2주차 · 7/27~8/2",note:"이번 주부터 주 3회! 한여름이니 이른 아침 또는 트레드밀 추천.",days:[
+  {date:"2026-07-28",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-07-30",dow:"목",type:"E",title:"이지 러닝 30분",steps:eDay(30)},
+  {date:"2026-08-01",dow:"토",type:"E",title:"이지 러닝 50분",steps:eDay(50)}]},
+ {id:"wP3",cls:"p0",title:"준비 3주차 · 8/3~8/9",note:"8/8(토) D-100! 첫 LSD로 100일 작전 시작.",days:[
+  {date:"2026-08-04",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-08-06",dow:"목",type:"E",title:"이지 러닝 30분",steps:eDay(30)},
+  {date:"2026-08-08",dow:"토",type:"LSD",title:"LSD 60분 (약 7.5km)",badge:"D-100",steps:lsdDay(60,"7.5km")}]},
+ {id:"w1",cls:"p1",title:"1주차 · 8/10~8/16 — 기초",note:"목표는 하나, '느리게 오래'에 적응하기.",days:[
+  {date:"2026-08-11",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-08-13",dow:"목",type:"E",title:"이지 러닝 40분",steps:eDay(40)},
+  {date:"2026-08-15",dow:"토",type:"LSD",title:"LSD 65분 (약 8.5km)",steps:lsdDay(65,"8.5km")}]},
+ {id:"w2",cls:"p1",title:"2주차 · 8/17~8/23",note:"",days:[
+  {date:"2026-08-18",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-08-20",dow:"목",type:"E",title:"이지 러닝 40분",steps:eDay(40)},
+  {date:"2026-08-22",dow:"토",type:"LSD",title:"LSD 70분 (약 9km)",steps:lsdDay(70,"9km")}]},
+ {id:"w3",cls:"p1",title:"3주차 · 8/24~8/30",note:"기초 마지막 주. 다음 주부터 속도 훈련!",days:[
+  {date:"2026-08-25",dow:"화",type:"E",title:"이지 러닝 35분 + ST 6회",steps:eDay(35,6)},
+  {date:"2026-08-27",dow:"목",type:"E",title:"이지 러닝 40분",steps:eDay(40)},
+  {date:"2026-08-29",dow:"토",type:"LSD",title:"LSD 75분 (약 9.5km)",steps:lsdDay(75,"9.5km")}]},
+ {id:"w4",cls:"p2",title:"4주차 · 8/31~9/6 — 발전",note:"템포(T) 등장! '힘들지만 계속 갈 수 있는' 느낌 찾기. 토요일은 쉬어가는 주.",days:[
+  {date:"2026-09-01",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-09-03",dow:"목",type:"T",title:"템포 5분 × 3회",steps:tDay(`템포 5분 × 3회 — T 페이스 ${T_PACE}, 세트 사이 회복 조깅 2분`)},
+  {date:"2026-09-05",dow:"토",type:"LSD",title:"LSD 60분 (약 7.5km) — 회복주",steps:lsdDay(60,"7.5km")}]},
+ {id:"w5",cls:"p2",title:"5주차 · 9/7~9/13",note:"템포가 지루하면 파틀렉 30분으로 대체 가능.",days:[
+  {date:"2026-09-08",dow:"화",type:"E",title:"이지 러닝 35분 + ST 6회",steps:eDay(35,6)},
+  {date:"2026-09-10",dow:"목",type:"T",title:"템포 5분 × 4회",steps:tDay(`템포 5분 × 4회 — T 페이스 ${T_PACE}, 세트 사이 회복 조깅 2분`)},
+  {date:"2026-09-12",dow:"토",type:"LSD",title:"LSD 80분 (약 10.5km)",steps:lsdDay(80,"10.5km")}]},
+ {id:"w6",cls:"p2",title:"6주차 · 9/14~9/20",note:"",days:[
+  {date:"2026-09-15",dow:"화",type:"E",title:"이지 러닝 35분 + ST 6회",steps:eDay(35,6)},
+  {date:"2026-09-17",dow:"목",type:"T",title:"템포 15분 지속주",steps:tDay(`템포 지속주 15분 — T 페이스 ${T_PACE}, 끊지 않고 한 번에`)},
+  {date:"2026-09-19",dow:"토",type:"LSD",title:"LSD 85분 (약 11km)",steps:lsdDay(85,"11km")}]},
+ {id:"w7",cls:"p2",title:"7주차 · 9/21~9/27",note:"인터벌 등장 — 예전 3000m 훈련과 같은 강도!",days:[
+  {date:"2026-09-22",dow:"화",type:"E",title:"이지 러닝 35분 + ST 6회",steps:eDay(35,6)},
+  {date:"2026-09-24",dow:"목",type:"I",title:"인터벌 3분 × 5회",steps:tDay(`인터벌 3분 × 5회 — I 페이스 ${I_PACE}, 세트 사이 회복 조깅 2~3분`)},
+  {date:"2026-09-26",dow:"토",type:"LSD",title:"LSD 90분 (약 11.5km)",steps:lsdDay(90,"11.5km")}]},
+ {id:"w8",cls:"p3",title:"8주차 · 9/28~10/4 — 강화",note:"LSD 마지막 2km를 대회 페이스로 — 지친 다리로 M을 느껴보기.",days:[
+  {date:"2026-09-29",dow:"화",type:"E",title:"이지 러닝 40분",steps:eDay(40)},
+  {date:"2026-10-01",dow:"목",type:"T",title:"템포 8분 × 3회",steps:tDay(`템포 8분 × 3회 — T 페이스 ${T_PACE}, 세트 사이 회복 조깅 2분`)},
+  {date:"2026-10-03",dow:"토",type:"LSD",title:"LSD 95분 (약 12km) + 막판 2km M",steps:lsdDay(95,"12km",`마지막 2km는 M 페이스 — ${M_PACE}`)}]},
+ {id:"w9",cls:"p3",title:"9주차 · 10/5~10/11",note:"",days:[
+  {date:"2026-10-06",dow:"화",type:"E",title:"이지 러닝 40분 + ST 6회",steps:eDay(40,6)},
+  {date:"2026-10-08",dow:"목",type:"I",title:"인터벌 3분 × 6회",steps:tDay(`인터벌 3분 × 6회 — I 페이스 ${I_PACE}, 세트 사이 회복 조깅 2~3분`)},
+  {date:"2026-10-10",dow:"토",type:"LSD",title:"LSD 105분 (약 13.5km)",steps:lsdDay(105,"13.5km")}]},
+ {id:"w10",cls:"p3",title:"10주차 · 10/12~10/18 — 회복주",note:"최장주 전 의도적으로 줄이는 주. '너무 편한데?' 싶으면 성공.",days:[
+  {date:"2026-10-13",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-10-15",dow:"목",type:"T",title:"템포 20분 지속주",steps:tDay(`템포 지속주 20분 — T 페이스 ${T_PACE}, 끊지 않고 한 번에`)},
+  {date:"2026-10-17",dow:"토",type:"LSD",title:"LSD 75분 (약 10km)",steps:lsdDay(75,"10km")}]},
+ {id:"w11",cls:"p3",title:"11주차 · 10/19~10/25 — 최장주 ⭐",note:"100일 작전의 정점. 10/24 최장주에서 대회 젤·복장·아침식사 리허설!",days:[
+  {date:"2026-10-20",dow:"화",type:"E",title:"이지 러닝 40분",steps:eDay(40)},
+  {date:"2026-10-22",dow:"목",type:"M",title:"대회 페이스 5km",steps:tDay(`대회 페이스 5km — M 페이스 ${M_PACE}`)},
+  {date:"2026-10-24",dow:"토",type:"LSD",title:"최장주 120분 (약 15.5km)",badge:"최장주",steps:lsdDay(120,"15.5km","60분 지점 에너지젤 보급 연습 (대회 리허설)")}]},
+ {id:"w12",cls:"p4",title:"12주차 · 10/26~11/1 — 테이퍼",note:"체력은 완성! 이제 덜어내며 충전하는 기간.",days:[
+  {date:"2026-10-27",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-10-29",dow:"목",type:"T",title:"템포 6분 × 3회",steps:tDay(`템포 6분 × 3회 — T 페이스 ${T_PACE}, 세트 사이 회복 조깅 2분`)},
+  {date:"2026-10-31",dow:"토",type:"LSD",title:"LSD 90분 (약 12km) + 중간 4km M",steps:lsdDay(90,"12km",`중간 4km를 M 페이스로 — ${M_PACE}`)}]},
+ {id:"w13",cls:"p4",title:"13주차 · 11/2~11/8",note:"목요일은 대회 장비 총 리허설 — 대회 신발·복장 그대로.",days:[
+  {date:"2026-11-03",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-11-05",dow:"목",type:"M",title:"대회 페이스 5km (장비 리허설)",steps:tDay(`대회 신발·복장으로 M 페이스 5km — ${M_PACE}`)},
+  {date:"2026-11-07",dow:"토",type:"E",title:"이지 러닝 60분",steps:eDay(60)}]},
+ {id:"w14",cls:"p4",title:"14주차 · 11/9~11/15 — 대회 주간 🏁",note:"수·목부터 탄수화물 늘리고 잠 충분히!",days:[
+  {date:"2026-11-10",dow:"화",type:"E",title:"이지 러닝 30분 + ST 4회",steps:eDay(30,4)},
+  {date:"2026-11-12",dow:"목",type:"LIGHT",title:"가벼운 조깅 20분 (대회 신발)",steps:[DYN,`가벼운 조깅 20분 — E 페이스 ${E_PACE} · 대회 신발로`,ST(4),STA]},
+  {date:"2026-11-14",dow:"토",type:"LIGHT",title:"휴식 또는 15분 산책",steps:["스트레칭·요가로 몸 풀기","짐 최종 점검: 배번호·젤·복장·양말·바세린","이미지 트레이닝: 코스를 머릿속으로 완주","일찍 잠자리에!"]},
+  {date:"2026-11-15",dow:"일",type:"RACE",title:"🏁 부산국제마라톤 하프!",badge:"D-DAY",steps:["출발 2~3시간 전 가벼운 탄수화물 식사","도착 후 동적 스트레칭 + 조깅 5분","0~3km 7:30/km 억제 → 이후 7:15/km","급수대마다 물, 8km·15km 에너지젤","완주 후 걷기 쿨다운 → 정적 스트레칭 → 당 보충","목표: 2:30~2:35 완주! 🎉"]}]}
+];
+
+// ================= state =================
+const KEY='run100.done.v1';
+let done={};
+try{ done=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ done={}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(done)); }catch(e){} }
+const sessions=[]; const byDate={};
+weeks.forEach(w=>w.days.forEach(d=>{ sessions.push({...d,week:w.id}); byDate[d.date]={...d,week:w.id}; }));
+sessions.sort((a,b)=>a.date<b.date?-1:1);
+const typeColor={E:"var(--e)",LSD:"var(--lsd)",T:"var(--t)",I:"var(--i)",M:"var(--m)",RACE:"var(--race)",LIGHT:"var(--rest)"};
+const typeName={E:"E 이지",LSD:"LSD",T:"템포",I:"인터벌",M:"M페이스",RACE:"대회",LIGHT:"가볍게"};
+function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0'); }
+function today(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
+
+// ================= toast =================
+let toastT;
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),1800); }
+
+// ================= toggle =================
+function toggle(date){
+  done[date]=!done[date]; if(!done[date]) delete done[date];
+  save(); renderAll();
+  if(done[date]){
+    const msgs=["오늘도 해냈어요! 👏","완주에 한 걸음 더! 🏃","꾸준함이 실력! 🔥","다대포가 가까워져요! 🌊"];
+    toast(msgs[Object.keys(done).length%msgs.length]);
+  }
+}
+
+// ================= home =================
+function renderHome(){
+  const t=today(), tISO=iso(t);
+  const total=sessions.length, cnt=Object.keys(done).filter(d=>byDate[d]).length;
+  const pct=Math.round(cnt/total*100);
+  document.getElementById('pctnum').textContent=pct+"%";
+  document.getElementById('stat-done').textContent=cnt+"회";
+  document.getElementById('stat-left').textContent=(total-cnt)+"회";
+  const C=2*Math.PI*38;
+  document.getElementById('ringbar').style.strokeDashoffset=C*(1-cnt/total);
+  // streak: consecutive completed among past+today sessions
+  let streak=0;
+  const pastSess=sessions.filter(s=>s.date<=tISO).reverse();
+  for(const s of pastSess){ if(done[s.date]) streak++; else break; }
+  document.getElementById('stat-streak').textContent=streak+"회 🔥";
+  // d-day
+  const race=new Date(2026,10,15); const diff=Math.ceil((race-t)/86400000);
+  document.getElementById('dday').textContent=diff>0?"D-"+diff:(diff===0?"D-DAY!":"완주!");
+  // today or next
+  const slot=document.getElementById('today-slot');
+  const s=byDate[tISO];
+  let target=s, label=s?"오늘의 훈련":"다음 훈련";
+  if(!target){ target=sessions.find(x=>x.date>tISO); }
+  if(!target){ slot.innerHTML='<div class="card"><h2>🎉 100일 작전 완료!</h2><p class="sub">완주를 축하합니다!</p></div>'; }
+  else{
+    const dd=Math.round((new Date(target.date)-t)/86400000);
+    const when=s?"":(dd===1?" (내일)":` (${dd}일 뒤)`);
+    const md=target.date.slice(5).replace("-","/");
+    slot.innerHTML=`
+    <div class="wk-card">
+      <div class="wk-head" style="background:${typeColor[target.type]}">
+        <span class="tag">${label}${when}</span>
+        <span class="tt">${md} (${target.dow}) ${target.title}</span>
+        ${target.badge?`<span class="badge">${target.badge}</span>`:""}
+      </div>
+      <div class="wk-body">
+        <ol>${target.steps.map(x=>`<li>${x}</li>`).join("")}</ol>
+        <button class="donebtn ${done[target.date]?'done':''}" onclick="toggle('${target.date}')">${done[target.date]?"✓ 완료했어요!":"훈련 완료 체크"}</button>
+      </div>
+    </div>`;
+  }
+  // this week mini
+  const dow=(t.getDay()+6)%7; // mon=0
+  const mon=new Date(t); mon.setDate(t.getDate()-dow);
+  const wkDays=[]; for(let i=0;i<7;i++){ const d=new Date(mon); d.setDate(mon.getDate()+i); wkDays.push(iso(d)); }
+  const wkSess=wkDays.map(d=>byDate[d]).filter(Boolean);
+  const mini=document.getElementById('wk-mini');
+  if(wkSess.length===0){ mini.innerHTML='<p class="sub">이번 주 예정된 훈련이 없어요.</p>'; }
+  else mini.innerHTML=wkSess.map(x=>`
+    <div class="m ${done[x.date]?'ok':''}" onclick="toggle('${x.date}')">
+      <div class="st">${done[x.date]?"✅":"⬜"}</div>
+      ${x.date.slice(5).replace("-","/")} (${x.dow})<b>${typeName[x.type]}</b>
+    </div>`).join("");
+  const wkDone=wkSess.filter(x=>done[x.date]).length;
+  document.getElementById('wk-title').textContent=`이번 주 훈련 (${wkDone}/${wkSess.length} 완료)`;
+}
+
+// ================= calendar =================
+function shortLabel(s){
+  const t=typeName[s.type]||s.type;
+  const mMin=s.title.match(/(\d+)분/), mKm=s.title.match(/(\d+(?:\.\d+)?)km/);
+  const tail=mMin?mMin[1]+"'":(mKm?mKm[1]+"k":"");
+  return s.type==="RACE"?"🏁대회":(t+" "+tail);
+}
+function renderCal(){
+  const root=document.getElementById('calendars'); root.innerHTML="";
+  const months=[[2026,7],[2026,8],[2026,9],[2026,10],[2026,11]];
+  months.forEach(([y,m])=>{
+    const first=new Date(y,m-1,1), days=new Date(y,m,0).getDate();
+    let html=`<div class="month"><h3>${y}년 ${m}월</h3><div class="cal">`;
+    ["일","월","화","수","목","금","토"].forEach((d,i)=>html+=`<div class="dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`);
+    for(let i=0;i<first.getDay();i++) html+=`<div class="cell off"></div>`;
+    for(let d=1;d<=days;d++){
+      const dt=new Date(y,m-1,d), key=iso(dt), dow=dt.getDay();
+      const s=byDate[key];
+      let cls="cell"+(dow===0?" sun":dow===6?" sat":"")+(s?" has":"");
+      let inner=`<div class="num">${d}</div>`;
+      if(s) inner+=`<div class="chip ${s.type} ${done[key]?'done':''}" onclick="toggle('${key}')">${shortLabel(s)}</div>`;
+      html+=`<div class="${cls}">${inner}</div>`;
+    }
+    html+=`</div></div>`;
+    root.insertAdjacentHTML("beforeend",html);
+  });
+}
+
+// ================= weeks =================
+function renderWeeks(){
+  const root=document.getElementById('weeks');
+  const openIds=new Set([...root.querySelectorAll('details[open]')].map(x=>x.id));
+  root.innerHTML="";
+  const tISO=iso(today());
+  weeks.forEach(w=>{
+    const wDone=w.days.filter(d=>done[d.date]).length;
+    let html=`<details class="week ${w.cls}" id="det-${w.id}" ${openIds.has('det-'+w.id)?'open':''}>
+      <summary><span class="wt">${w.title}</span><span class="wp">${wDone}/${w.days.length}</span><span class="arr">▶</span></summary>`;
+    if(w.note) html+=`<div class="wnote">💬 ${w.note}</div>`;
+    w.days.forEach(d=>{
+      const md=d.date.slice(5).replace("-","/");
+      html+=`<div class="dayrow" id="dr-${d.date}">
+        <div class="dh">
+          <span class="dtag" style="background:${typeColor[d.type]}">${md}(${d.dow})</span>
+          <span class="dt">${d.title}${d.badge?` <span class="badge">${d.badge}</span>`:""}</span>
+          <button class="ck ${done[d.date]?'done':''}" onclick="toggle('${d.date}')">${done[d.date]?"✓":""}</button>
+        </div>
+        <ol>${d.steps.map(x=>`<li>${x}</li>`).join("")}</ol>
+        <button class="more" onclick="this.closest('.dayrow').classList.toggle('open'); this.textContent=this.closest('.dayrow').classList.contains('open')?'접기 ▲':'자세히 ▼'">자세히 ▼</button>
+      </div>`;
+    });
+    html+=`</details>`;
+    root.insertAdjacentHTML("beforeend",html);
+  });
+  // auto-open current week on first render
+  if(openIds.size===0){
+    const cur=weeks.find(w=>w.days.some(d=>d.date>=tISO));
+    if(cur){ const el=document.getElementById('det-'+cur.id); if(el) el.open=true; }
+  }
+}
+
+function renderAll(){ renderHome(); renderCal(); renderWeeks(); }
+renderAll();
+
+// ================= nav =================
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('v-'+b.dataset.v).classList.add('on');
+    window.scrollTo({top:0});
+  });
+});
+
+// ================= sw =================
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

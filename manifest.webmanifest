@@ -1,0 +1,16 @@
+{
+  "name": "런100 — 부산 하프 100일 작전",
+  "short_name": "런100",
+  "description": "부산국제마라톤 하프코스 100일 훈련 체크 앱",
+  "lang": "ko",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d2b5e",
+  "theme_color": "#1560d4",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
